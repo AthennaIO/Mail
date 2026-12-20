@@ -60,7 +60,7 @@
     "@aws-sdk/client-sesv2": "^3.1130.0",
     "nodemailer": "^10.6.6",
     "nodemailer-markdown": "^1.0.3",
-    "smtp-server": "^3.14.0"
+    "smtp-server": "^3.21.9"
   },
   "devDependencies": {
     "@athenna/artisan": "^5.7.0",
