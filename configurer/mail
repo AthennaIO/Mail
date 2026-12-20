@@ -27,7 +27,7 @@ export default {
   | sending an e-mail. You will specify which one you are using for your
   | mailers below. You are free to add additional mailers as required.
   |
-  | Supported: "smtp".
+  | Supported: "smtp", "ses".
   |
   */
 
@@ -42,6 +42,16 @@ export default {
       },
       tls: {
         rejectUnauthorized: false
+      }
+    },
+
+    ses: {
+      driver: 'ses',
+      region: Env('AWS_REGION', ''),
+      configurationSetName: Env('AWS_SES_CONFIGURATION_SET', ''),
+      credentials: {
+        accessKeyId: Env('AWS_ACCESS_KEY_ID', ''),
+        secretAccessKey: Env('AWS_SECRET_ACCESS_KEY', '')
       }
     }
   }

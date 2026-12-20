@@ -8,7 +8,7 @@
  */
 
 import type { ContentOptions } from '#src/types'
-import type { Attachment, Envelope } from 'nodemailer/lib/mailer/index.js'
+import type { Attachment, Envelope } from 'nodemailer/lib/mailer'
 
 export abstract class Driver {
   /**

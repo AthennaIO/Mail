@@ -9,9 +9,14 @@
 
 import { MailImpl } from '#src'
 import { ServiceProvider } from '@athenna/ioc'
+import { NodemailerDriver } from '#src/drivers/NodemailerDriver'
 
 export class MailProvider extends ServiceProvider {
   public register() {
-    this.container.bind('Athenna/Core/Mail', new MailImpl())
+    this.container.transient('Athenna/Core/Mail', MailImpl)
+  }
+
+  public async shutdown() {
+    NodemailerDriver.closeTransports()
   }
 }

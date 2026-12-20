@@ -166,16 +166,17 @@ export default class SmtpDriverTest extends BaseTest {
 
   @Test()
   public async shouldBeAbleToUseAllDataDefinedInEmailInsideTheView({ assert }: Context) {
-    const result = await Mail.from('no-reply@athenna.io')
+    const mail = Mail.from('no-reply@athenna.io')
       .to('lenon@athenna.io')
       .subject('Hello from Athenna!')
       .content('Hello World!')
       .view('mail/properties')
-      .send()
+
+    const result = await mail.send()
 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    const content = Mail.driver.message.html
+    const content = mail.driver.message.html
 
     assert.isTrue(content.includes('<h1>lenon@athenna.io</h1>'))
     assert.isTrue(content.includes('<h1>Hello from Athenna!</h1>'))
@@ -235,5 +236,47 @@ export default class SmtpDriverTest extends BaseTest {
 
     assert.deepEqual(result.response, '250 OK: message queued')
     assert.deepEqual(result.envelope, { from: 'no-reply@athenna.io', to: ['lenon@athenna.io'] })
+  }
+
+  @Test()
+  public async shouldNotSendDataFromAMessageInsideTheNextOne({ assert }: Context) {
+    await Mail.from('no-reply@athenna.io')
+      .to('ana@athenna.io')
+      .bcc('boss@athenna.io')
+      .attachment({ filename: 'ana.txt', content: 'ana' })
+      .content('Hello Ana!')
+      .send()
+
+    const mail = Mail.from('no-reply@athenna.io').to('bruno@athenna.io').content('Hello Bruno!')
+    const result = await mail.send()
+
+    assert.deepEqual(result.envelope, { from: 'no-reply@athenna.io', to: ['bruno@athenna.io'] })
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    assert.isUndefined(mail.driver.message.attachments)
+  }
+
+  @Test()
+  public async shouldNotMixMessagesThatAreBuiltAtTheSameTime({ assert }: Context) {
+    const ana = Mail.from('no-reply@athenna.io').to('ana@athenna.io')
+    const bruno = Mail.from('no-reply@athenna.io').to('bruno@athenna.io')
+
+    const results = await Promise.all([ana.content('Ana').send(), bruno.content('Bruno').send()])
+
+    assert.deepEqual(
+      results.map(result => result.envelope.to),
+      [['ana@athenna.io'], ['bruno@athenna.io']]
+    )
+  }
+
+  @Test()
+  public async shouldReuseTheTransportOnlyWhenPoolIsTrue({ assert }: Context) {
+    const transportOf = (mailer: string) => (Mail.mailer(mailer).driver as any).transport
+
+    const pooled = [transportOf('smtpPool'), transportOf('smtpPool')]
+    const single = [transportOf('smtp'), transportOf('smtp')]
+
+    assert.isTrue(pooled[0] === pooled[1])
+    assert.isFalse(single[0] === single[1])
   }
 }

@@ -12,7 +12,7 @@ import { Macroable } from '@athenna/common'
 import type { ContentOptions } from '#src/types'
 import type { Driver } from '#src/drivers/Driver'
 import { DriverFactory } from '#src/factories/DriverFactory'
-import type { Attachment, Envelope } from 'nodemailer/lib/mailer/index.js'
+import type { Attachment, Envelope } from 'nodemailer/lib/mailer'
 
 export class MailImpl extends Macroable {
   /**
