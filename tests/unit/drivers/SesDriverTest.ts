@@ -102,8 +102,42 @@ export default class SesDriverTest extends BaseTest {
       .send()
 
     assert.include(this.requests[0].raw, 'filename=file.txt')
-    assert.include(this.requests[1].raw, '<h1 id="hello">Hello</h1>')
+    assert.include(this.requests[1].raw, '<h1>Hello</h1>')
     assert.notInclude(this.requests[1].raw, 'file.txt')
+  }
+
+  @Test()
+  public async shouldSendTheMarkdownAsHtmlAndItsSourceAsTheText({ assert }: Context) {
+    await Mail.mailer('ses')
+      .from('no-reply@athenna.io')
+      .to('lenon@athenna.io')
+      .content('# Hello\n\nA **bold** word', { type: 'markdown' })
+      .send()
+
+    await Mail.mailer('ses')
+      .from('no-reply@athenna.io')
+      .to('lenon@athenna.io')
+      .view('mail/markdown', { name: 'Athenna' }, { type: 'markdown' })
+      .send()
+
+    assert.include(this.requests[0].raw, '<h1>Hello</h1>')
+    assert.include(this.requests[0].raw, '<strong>bold</strong>')
+    assert.include(this.requests[0].raw, 'A **bold** word')
+    assert.notInclude(this.requests[0].raw, 'markdown')
+    assert.include(this.requests[1].raw, '<h1>Hello Athenna!</h1>')
+  }
+
+  @Test()
+  public async shouldKeepTheHtmlWhenAMarkdownIsAlsoGiven({ assert }: Context) {
+    await Mail.mailer('ses')
+      .from('no-reply@athenna.io')
+      .to('lenon@athenna.io')
+      .content('<p>Mine</p>')
+      .content('# Hello', { type: 'markdown' })
+      .send()
+
+    assert.include(this.requests[0].raw, '<p>Mine</p>')
+    assert.notInclude(this.requests[0].raw, '<h1>Hello</h1>')
   }
 
   @Test()

@@ -7,8 +7,6 @@
  * file that was distributed with this source code.
  */
 
-import * as nodemailerMd from 'nodemailer-markdown'
-
 import { View } from '@athenna/view'
 import { Driver } from '#src/drivers/Driver'
 import { Json, Options } from '@athenna/common'
@@ -19,8 +17,11 @@ import {
   type SendMailOptions
 } from 'nodemailer'
 import type { Envelope, Attachment } from 'nodemailer/lib/mailer'
+import { NotInstalledLibraryException } from '#src/exceptions/NotInstalledLibraryException'
 
-const markdown = nodemailerMd.markdown
+type MarkdownMessage = SendMailOptions & {
+  markdown?: string | Promise<string>
+}
 
 /**
  * Base of every driver that delivers the message using a
@@ -53,19 +54,32 @@ export abstract class NodemailerDriver extends Driver {
   }
 
   /**
-   * Create a nodemailer transport with markdown support.
+   * Create a nodemailer transport.
    */
   protected static createTransport(options: any): Transporter {
-    const transport = createTransport(options)
-
-    transport.use('compile', markdown())
-
-    return transport
+    return createTransport(options)
   }
 
   /**
-   * Get the transport already created for the key, or create it.
+   * Render a markdown content to html with the marked library, loaded only
+   * when a markdown content is sent, so whoever never sends one does not
+   * need to install it.
    */
+  public static async renderMarkdown(markdown: string): Promise<string> {
+    const { marked } = await import('marked').catch(error => {
+      if (error?.code === 'ERR_MODULE_NOT_FOUND') {
+        throw new NotInstalledLibraryException(
+          'marked',
+          'send markdown contents'
+        )
+      }
+
+      throw error
+    })
+
+    return marked.parse(markdown, { async: false })
+  }
+
   protected static shareTransport(
     key: string,
     factory: () => Transporter
@@ -97,12 +111,21 @@ export abstract class NodemailerDriver extends Driver {
       this.message.html = await Promise.resolve(this.message.html)
     }
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    if (this.message.markdown) {
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      this.message.markdown = await Promise.resolve(this.message.markdown)
+    const message = this.message as MarkdownMessage
+
+    if (message.markdown) {
+      const markdown = String(await Promise.resolve(message.markdown))
+
+      delete message.markdown
+
+      /**
+       * An html content wins over the markdown one, and the markdown source
+       * is the text version when there is none.
+       */
+      if (!message.html) {
+        message.html = await NodemailerDriver.renderMarkdown(markdown)
+        message.text = message.text || markdown
+      }
     }
 
     return this.transport.sendMail(this.message)

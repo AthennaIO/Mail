@@ -1,6 +1,6 @@
 {
   "name": "@athenna/mail",
-  "version": "5.5.0",
+  "version": "5.6.0",
   "description": "The Athenna email handler. Built on top of nodemailer.",
   "license": "MIT",
   "author": "Victor Tesoura Júnior <txsoura@athenna.io>",
@@ -58,9 +58,19 @@
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1130.0",
-    "nodemailer": "^10.6.6",
-    "nodemailer-markdown": "^1.0.3",
+    "nodemailer": "^10.6.6"
+  },
+  "peerDependencies": {
+    "marked": "^18.0.0",
     "smtp-server": "^3.14.0"
+  },
+  "peerDependenciesMeta": {
+    "marked": {
+      "optional": true
+    },
+    "smtp-server": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@athenna/artisan": "^5.7.0",
@@ -85,7 +95,9 @@
     "eslint-plugin-promise": "^6.6.0",
     "husky": "^3.1.0",
     "lint-staged": "^12.5.0",
-    "prettier": "^2.8.8"
+    "marked": "^18.4.2",
+    "prettier": "^2.8.8",
+    "smtp-server": "^3.14.0"
   },
   "c8": {
     "all": true,
