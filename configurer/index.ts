@@ -23,6 +23,9 @@ export default class MailConfigurer extends BaseConfigurer {
           .pushTo('providers', '@athenna/mail/providers/SmtpServerProvider')
           .save()
       })
+      .addPromise('Install smtp-server library', () => {
+        return this.npm.install('smtp-server')
+      })
       .addPromise('Update .env, .env.test and .env.example', () => {
         const envs =
           '\nMAIL_MAILER=smtp\n' +

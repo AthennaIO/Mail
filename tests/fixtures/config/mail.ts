@@ -19,6 +19,26 @@ export default {
         rejectUnauthorized: false
       }
     },
+    smtpPool: {
+      driver: 'smtp',
+      pool: true,
+      host: 'localhost',
+      port: 5025,
+      tls: {
+        rejectUnauthorized: false
+      }
+    },
+    ses: {
+      driver: 'ses',
+      region: 'sa-east-1',
+      endpoint: 'http://localhost:5026',
+      maxAttempts: 1,
+      configurationSetName: 'athenna',
+      credentials: {
+        accessKeyId: 'key',
+        secretAccessKey: 'secret'
+      }
+    },
     nullDriver: {
       driver: 'not-found'
     }

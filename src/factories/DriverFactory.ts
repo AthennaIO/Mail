@@ -8,6 +8,7 @@
  */
 
 import { Config } from '@athenna/config'
+import { SesDriver } from '#src/drivers/SesDriver'
 import { SmtpDriver } from '#src/drivers/SmtpDriver'
 import { FakeDriver } from '#src/drivers/FakeDriver'
 import { NotFoundDriverException } from '#src/exceptions/NotFoundDriverException'
@@ -20,6 +21,7 @@ export class DriverFactory {
   public static drivers: Map<string, { Driver: any }> = new Map()
     .set('fake', { Driver: FakeDriver })
     .set('smtp', { Driver: SmtpDriver })
+    .set('ses', { Driver: SesDriver })
 
   /**
    * Return an array of all available drivers.

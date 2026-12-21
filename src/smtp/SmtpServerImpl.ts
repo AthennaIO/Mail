@@ -7,8 +7,12 @@
  * file that was distributed with this source code.
  */
 
+import { createRequire } from 'node:module'
 import { Macroable } from '@athenna/common'
-import { SMTPServer, type SMTPServerOptions } from 'smtp-server'
+import type { SMTPServer, SMTPServerOptions } from 'smtp-server'
+import { NotInstalledLibraryException } from '#src/exceptions/NotInstalledLibraryException'
+
+const requireLibrary = createRequire(import.meta.url)
 
 export class SmtpServerImpl extends Macroable {
   /**
@@ -25,7 +29,7 @@ export class SmtpServerImpl extends Macroable {
    * Create the SMTP server instance.
    */
   public create(options?: SMTPServerOptions): SmtpServerImpl {
-    this.server = new SMTPServer(options)
+    this.server = new (SmtpServerImpl.library().SMTPServer)(options)
 
     return this
   }
@@ -66,5 +70,24 @@ export class SmtpServerImpl extends Macroable {
         reject(err)
       }
     })
+  }
+
+  /**
+   * The smtp-server library, loaded only when a server is created, so
+   * whoever never runs one does not need to install it.
+   */
+  private static library(): typeof import('smtp-server') {
+    try {
+      return requireLibrary('smtp-server')
+    } catch (error) {
+      if (error?.code === 'MODULE_NOT_FOUND') {
+        throw new NotInstalledLibraryException(
+          'smtp-server',
+          'run the local SMTP server'
+        )
+      }
+
+      throw error
+    }
   }
 }
